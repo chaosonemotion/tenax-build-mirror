@@ -26,4 +26,4 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         PRUNE: ${{ inputs.prune && '1' || '0' }}
-      run: ./mirror.sh
+      run: bash mirror.sh
