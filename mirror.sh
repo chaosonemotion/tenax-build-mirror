@@ -3,6 +3,10 @@
 # does not hold yet.  Assets already there are never replaced, so a
 # file Bazel has pinned by sha256 cannot change under it.
 #
+# With PRUNE=1 (a manual run with "prune" ticked) it instead deletes
+# the assets archives.txt no longer lists.  Only do that once no
+# firmware commit anyone still builds needs them.
+#
 # Each line of archives.txt is "<asset name> <upstream URL>".  The
 # list comes from utils/mirror/list_downloads.sh in tenax-firmware.
 
@@ -23,6 +27,18 @@ if grep -qx SHA256SUMS "$WORK/have"; then
     gh release download "$TAG" -p SHA256SUMS -D "$WORK"
 else
     : > "$WORK/SHA256SUMS"
+fi
+
+if [ "${PRUNE:-0}" = 1 ]; then
+    cut -d' ' -f1 archives.txt | grep -v '^#' | sort > "$WORK/want"
+    echo SHA256SUMS >> "$WORK/want"
+    for name in $(comm -23 "$WORK/have" <(sort "$WORK/want")); do
+        echo "Deleting $name"
+        gh release delete-asset "$TAG" "$name" -y
+        sed -i "/  ${name}\$/d" "$WORK/SHA256SUMS"
+    done
+    gh release upload "$TAG" "$WORK/SHA256SUMS" --clobber
+    exit 0
 fi
 
 added=0

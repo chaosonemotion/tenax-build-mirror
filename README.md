@@ -18,3 +18,6 @@ the archive holds that license.  Nothing here is Tenax Motion code.
   `archives.txt`: uploads each file the release lacks, and records its
   sha256 in the `SHA256SUMS` asset.  Existing assets are never
   replaced.
+- To delete assets `archives.txt` no longer lists, run the `mirror`
+  workflow by hand with "prune" ticked.  Only do that once no firmware
+  commit anyone still builds needs them.

@@ -5,6 +5,11 @@ on:
   push:
     paths: [archives.txt, mirror.sh, .github/workflows/mirror.yml]
   workflow_dispatch:
+    inputs:
+      prune:
+        description: Delete assets archives.txt no longer lists
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,4 +25,5 @@ jobs:
     - name: upload missing archives
       env:
         GH_TOKEN: ${{ github.token }}
+        PRUNE: ${{ inputs.prune && '1' || '0' }}
       run: ./mirror.sh
